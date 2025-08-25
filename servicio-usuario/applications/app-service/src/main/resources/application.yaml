@@ -1,17 +1,16 @@
-##Spring Configuration
 server:
   port: 8080
 spring:
   application:
-    name: servicio-usuario
+    name: "authentication-service"
   devtools:
     add-properties: false
   h2:
     console:
       enabled: true
-      path: /h2
+      path: "/h2"
   profiles:
-    include:
+    include: null
 management:
   endpoints:
     web:
@@ -23,16 +22,14 @@ management:
         enabled: true
 cors:
   allowed-origins: "http://localhost:4200,http://localhost:8080"
-
 routes:
   paths:
-    usuario: "/api/v1/usuario"
-
+    usuarios: "/api/v1/usuarios"
 adapters:
   r2dbc:
     host: "localhost"
     port: 5432
-    database: "credita"
+    database: "postgres"
     schema: "public"
     username: "postgres"
     password: "postgres"
