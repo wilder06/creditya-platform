@@ -3,6 +3,7 @@ package pe.com.creditya.api;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -14,6 +15,7 @@ import pe.com.creditya.model.user.User;
 import pe.com.creditya.usecase.user.UserUseCase;
 import reactor.core.publisher.Mono;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class Handler {
@@ -23,14 +25,20 @@ public class Handler {
 
     public Mono<ServerResponse> listenSaveUser(ServerRequest serverRequest) {
 
-        return serverRequest.bodyToMono(UserRequest.class)
-                .flatMap(requestValidator::validate)
-                .map(userMapper::toUser)
-                .flatMap(userUseCase::saveUser)
-                .map(userMapper::toUserResponse)
-                .flatMap(savedUser -> ServerResponse.ok()
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(savedUser));
+        return
+                serverRequest.bodyToMono(UserRequest.class)
+                        .doOnNext(req -> log.info("Request recibido para registrar usuario: {}", req.getEmail()))
+                        .flatMap(requestValidator::validate)
+                        .map(userMapper::toUser)
+                        .doOnNext(user -> log.debug("Transformando UserRequest a User: {}", user))
+                        .flatMap(userUseCase::saveUser)
+                        .doOnNext(user -> log.info("Usuario registrado con éxito: {}", user.getEmail()))
+                        .map(userMapper::toUserResponse)
+                        .flatMap(savedUser -> ServerResponse.ok()
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .bodyValue(savedUser))
+                        .doOnError(ex -> log.error("Error al registrar usuario: {}", ex.getMessage(), ex));
+
     }
 
 }

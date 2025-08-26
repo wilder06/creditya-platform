@@ -28,7 +28,6 @@ public class UserReactiveRepositoryAdapter extends ReactiveAdapterOperations<
 
     @Override
     public Mono<Boolean> existsByEmail(String email) {
-
         return repository.findByEmail(email).hasElement();
     }
 }

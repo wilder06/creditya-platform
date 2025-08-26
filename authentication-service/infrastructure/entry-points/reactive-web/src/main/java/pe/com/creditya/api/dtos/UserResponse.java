@@ -1,8 +1,10 @@
 package pe.com.creditya.api.dtos;
 
+import lombok.Builder;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
+@Builder
 public record UserResponse(
         String name,
         String lastName,
@@ -10,7 +12,6 @@ public record UserResponse(
         String address,
         String phoneNumber,
         String email,
-        BigDecimal baseSalary,
-        Long idRole
+        BigDecimal baseSalary
 ) {
 }

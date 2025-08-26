@@ -12,7 +12,10 @@ public class UserUseCase {
     private final UserRepository userRepository;
 
     public Mono<User> saveUser(User user) {
-        return userRepository.existsByEmail(user.getEmail()).flatMap(exists ->
+
+
+        return userRepository.existsByEmail(user.getEmail())
+                .flatMap(exists ->
                         handleUserExistence(exists, user))
                 .onErrorResume(ex -> {
                     if (ex instanceof UserAlreadyExistsException) {

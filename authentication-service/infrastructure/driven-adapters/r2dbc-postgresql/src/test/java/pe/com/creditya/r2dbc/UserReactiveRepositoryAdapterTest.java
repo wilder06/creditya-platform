@@ -6,17 +6,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.reactivecommons.utils.ObjectMapper;
-import org.springframework.data.domain.Example;
-import reactor.core.publisher.Flux;
+import pe.com.creditya.model.user.User;
+import pe.com.creditya.r2dbc.entity.UserEntity;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-
-import static org.mockito.ArgumentMatchers.any;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class UserReactiveRepositoryAdapterTest {
-    // TODO: change four you own tests
 
     @InjectMocks
     UserReactiveRepositoryAdapter repositoryAdapter;
@@ -27,52 +26,46 @@ class UserReactiveRepositoryAdapterTest {
     @Mock
     ObjectMapper mapper;
 
+    private final UserEntity userEntity = UserEntity.builder()
+            .name("demo")
+            .lastName("pablo")
+            .email("demo@gmail.com")
+            .baseSalary(BigDecimal.valueOf(10.0))
+            .address("direccion")
+            .phoneNumber("+516895987")
+            .birthDate(LocalDate.now())
+            .build();
+
+    private final User user = User.builder()
+            .name("demo")
+            .lastName("pablo")
+            .email("demo@gmail.com")
+            .baseSalary(BigDecimal.valueOf(10.0))
+            .address("direccion")
+            .phoneNumber("+516895987")
+            .birthDate(LocalDate.now())
+            .build();
     @Test
-    void mustFindValueById() {
+    void shouldSaveTask() {
+        when(mapper.map(userEntity, User.class)).thenReturn(user);
+        when(mapper.map(user, UserEntity.class)).thenReturn(userEntity);
+        when(repository.save(userEntity)).thenReturn(Mono.just(userEntity));
 
-        when(repository.findById("1")).thenReturn(Mono.just("test"));
-        when(mapper.map("test", Object.class)).thenReturn("test");
-
-        Mono<Object> result = repositoryAdapter.findById("1");
+        Mono<User> result = repositoryAdapter.saveUser(user);
 
         StepVerifier.create(result)
-                .expectNextMatches(value -> value.equals("test"))
+                .expectNext(user)
                 .verifyComplete();
     }
-
     @Test
-    void mustFindAllValues() {
-        when(repository.findAll()).thenReturn(Flux.just("test"));
-        when(mapper.map("test", Object.class)).thenReturn("test");
+    void existsByEmail_shouldReturnTrue_whenUserExists() {
+        String email = "test@example.com";
+        when(repository.findByEmail(email)).thenReturn(Mono.just(userEntity));
 
-        Flux<Object> result = repositoryAdapter.findAll();
+        Mono<Boolean> result = repositoryAdapter.existsByEmail(email);
 
         StepVerifier.create(result)
-                .expectNextMatches(value -> value.equals("test"))
-                .verifyComplete();
-    }
-
-    @Test
-    void mustFindByExample() {
-        when(repository.findAll(any(Example.class))).thenReturn(Flux.just("test"));
-        when(mapper.map("test", Object.class)).thenReturn("test");
-
-        Flux<Object> result = repositoryAdapter.findByExample("test");
-
-        StepVerifier.create(result)
-                .expectNextMatches(value -> value.equals("test"))
-                .verifyComplete();
-    }
-
-    @Test
-    void mustSaveValue() {
-        when(repository.save("test")).thenReturn(Mono.just("test"));
-        when(mapper.map("test", Object.class)).thenReturn("test");
-
-        Mono<Object> result = repositoryAdapter.save("test");
-
-        StepVerifier.create(result)
-                .expectNextMatches(value -> value.equals("test"))
+                .expectNext(true)
                 .verifyComplete();
     }
 }

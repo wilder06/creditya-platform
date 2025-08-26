@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.ServerWebExchange;
 import pe.com.creditya.api.dtos.ErrorResponseDto;
+import pe.com.creditya.exceptions.TechnicalException;
 import pe.com.creditya.exceptions.UserAlreadyExistsException;
 import reactor.core.publisher.Mono;
 
@@ -34,7 +35,13 @@ public class GlobalExceptionHandler {
         return Mono.just(ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponseDto(HttpStatus.CONFLICT.toString(), ex.getMessage())));
     }
-
+    @ExceptionHandler(TechnicalException.class)
+    public Mono<ResponseEntity<ErrorResponseDto>> handleTechnical(TechnicalException ex) {
+        return Mono.just(
+                ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(new ErrorResponseDto(HttpStatus.INTERNAL_SERVER_ERROR.toString(), ex.getMessage()))
+        );
+    }
     @ExceptionHandler(Exception.class)
     public Mono<ResponseEntity<ErrorResponseDto>> fallback(Exception ex) {
         return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

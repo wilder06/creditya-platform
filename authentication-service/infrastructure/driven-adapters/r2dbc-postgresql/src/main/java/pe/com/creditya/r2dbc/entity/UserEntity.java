@@ -25,5 +25,4 @@ public class UserEntity {
     private String phoneNumber;
     private String email;
     private BigDecimal baseSalary;
-    private Long idRole;
 }
