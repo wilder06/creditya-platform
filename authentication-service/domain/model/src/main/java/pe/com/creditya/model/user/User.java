@@ -1,4 +1,5 @@
 package pe.com.creditya.model.user;
+
 import lombok.Builder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

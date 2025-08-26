@@ -16,6 +16,7 @@ import static org.springframework.web.reactive.function.server.RouterFunctions.r
 public class RouterRest {
     private final UserPath userPath;
     private final Handler userHandler;
+
     @Bean
     public RouterFunction<ServerResponse> routerFunction() {
         return route(POST(userPath.getUsers()), userHandler::listenSaveUser);
