@@ -33,9 +33,3 @@ adapters:
     schema: "public"
     username: "postgres"
     password: "postgres"
-springdoc:
-  api-docs:
-    enabled: true
-    path: /api-docs
-  swagger-ui:
-    path: /swagger-ui.html

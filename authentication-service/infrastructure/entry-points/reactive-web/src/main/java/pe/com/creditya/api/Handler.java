@@ -1,7 +1,5 @@
 package pe.com.creditya.api;
 
-import jakarta.validation.Valid;
-import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -11,22 +9,19 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import pe.com.creditya.api.config.RequestValidator;
 import pe.com.creditya.api.dtos.UserRequest;
 import pe.com.creditya.api.mapper.UserMapper;
-import pe.com.creditya.model.user.User;
 import pe.com.creditya.usecase.user.UserUseCase;
 import reactor.core.publisher.Mono;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class Handler {
+public class Handler  {
     private final UserUseCase userUseCase;
     private final RequestValidator requestValidator;
     private final UserMapper userMapper;
 
     public Mono<ServerResponse> listenSaveUser(ServerRequest serverRequest) {
-
-        return
-                serverRequest.bodyToMono(UserRequest.class)
+        return serverRequest.bodyToMono(UserRequest.class)
                         .doOnNext(req -> log.info("Request recibido para registrar usuario: {}", req.getEmail()))
                         .flatMap(requestValidator::validate)
                         .map(userMapper::toUser)

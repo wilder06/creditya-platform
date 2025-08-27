@@ -1,5 +1,15 @@
+CREATE TABLE "users"
+(
+    id_user      UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- Identificador único con UUID
+    name         VARCHAR(100)        NOT NULL,               -- Nombre del usuario
+    last_name    VARCHAR(100)        NOT NULL,               -- Apellido del usuario
+    birth_date   DATE                NOT NULL,               -- Fecha de nacimiento
+    address      VARCHAR(255),                               -- Dirección
+    phone_number VARCHAR(20),                                -- Número de teléfono (string por códigos internacionales)
+    email        VARCHAR(150) UNIQUE NOT NULL,               -- Email único
+    base_salary  NUMERIC(15, 2) CHECK (base_salary >= 0)    -- Salario base, no negativo
+);
 -- ==========================================
--- CREAR EXTENSIÓN PARA UUID (solo 1 vez)
 -- ==========================================
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
